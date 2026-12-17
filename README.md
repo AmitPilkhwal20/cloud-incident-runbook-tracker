@@ -192,10 +192,11 @@ Open two terminals from the project root:
 
 ## 7. Screenshots & Demonstration
 
-> **[Add your screenshots or short demo GIF/link here before final submission]**
-> - `docs/screenshots/incidents-dashboard.png` — Incidents table, KPI strip, and filters
-> - `docs/screenshots/incident-detail-runbook.png` — Split triage modal with timeline and runbook checklist
-> - `docs/screenshots/runbooks-library.png` — Runbook cards and creation form
+### Incidents Dashboard & KPI Summary
+![OpsPulse Incidents Dashboard](docs/screenshots/incidents-dashboard.png)
+
+### Split Incident Detail, Timeline & Linked Runbook Checklist
+![OpsPulse Incident Detail and Linked Runbook](docs/screenshots/incident-detail-runbook.png)
 
 ---
 
