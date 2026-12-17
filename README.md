@@ -129,7 +129,7 @@ cloud-incident-runbook-tracker/
 
 1. Clone the repository:
    ```bash
-   git clone <your-public-repo-url>
+   git clone https://github.com/AmitPilkhwal20/cloud-incident-runbook-tracker.git
    cd cloud-incident-runbook-tracker
    ```
 
