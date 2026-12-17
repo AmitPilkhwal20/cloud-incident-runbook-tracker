@@ -116,18 +116,19 @@ describe('Incidents API', () => {
     expect(createRes.body.data.runbook.title).toBe('API Gateway 502 Recovery');
     expect(createRes.body.data.timeline).toHaveLength(2);
 
-    // Transition to INVESTIGATING and then RESOLVED
+    // Transition to INVESTIGATING and escalate/de-escalate severity
     const investigatingRes = await request(app)
       .patch(`/api/incidents/${incidentId}`)
-      .send({ status: 'INVESTIGATING' });
+      .send({ status: 'INVESTIGATING', severity: 'SEV2' });
     expect(investigatingRes.status).toBe(200);
     expect(investigatingRes.body.data.resolvedAt).toBeNull();
+    expect(investigatingRes.body.data.severity).toBe('SEV2');
 
     const noteRes = await request(app)
       .post(`/api/incidents/${incidentId}/timeline`)
       .send({ message: 'Drained two unhealthy targets in ASG', author: 'Amit' });
     expect(noteRes.status).toBe(201);
-    expect(noteRes.body.data.timeline).toHaveLength(4);
+    expect(noteRes.body.data.timeline).toHaveLength(5);
 
     const resolveRes = await request(app)
       .patch(`/api/incidents/${incidentId}`)

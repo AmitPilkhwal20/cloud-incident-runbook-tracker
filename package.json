@@ -9,6 +9,7 @@
     "dev:server:memory": "npm --prefix server run dev:memory",
     "dev:client": "npm --prefix client run dev",
     "seed": "npm --prefix server run seed",
+    "test": "npm --prefix server test && npm --prefix client test",
     "test:server": "npm --prefix server test",
     "test:client": "npm --prefix client test",
     "build:client": "npm --prefix client run build"

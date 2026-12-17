@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BookOpen, Send, X } from 'lucide-react';
-import { INCIDENT_STATUSES } from '../../constants/options.js';
+import { INCIDENT_SEVERITIES, INCIDENT_STATUSES } from '../../constants/options.js';
 import { SeverityBadge, StatusBadge } from '../Common/Badge.jsx';
 import { formatTimestamp } from '../../utils/formatters.js';
 
@@ -15,6 +15,7 @@ export function IncidentDetailModal({
   const [rootCause, setRootCause] = useState('');
   const [resolutionNotes, setResolutionNotes] = useState('');
   const [assignee, setAssignee] = useState('');
+  const [severity, setSeverity] = useState('SEV3');
   const [selectedRunbook, setSelectedRunbook] = useState('');
   const [noteMessage, setNoteMessage] = useState('');
   const [noteAuthor, setNoteAuthor] = useState('');
@@ -25,6 +26,7 @@ export function IncidentDetailModal({
     setRootCause(incident.rootCause || '');
     setResolutionNotes(incident.resolutionNotes || '');
     setAssignee(incident.assignee || '');
+    setSeverity(incident.severity || 'SEV3');
     setSelectedRunbook(incident.runbook?._id || '');
     setCheckedSteps({});
     setNoteMessage('');
@@ -39,6 +41,7 @@ export function IncidentDetailModal({
   function handleSaveDetails(e) {
     e.preventDefault();
     onUpdateIncident(incident._id, {
+      severity,
       rootCause: rootCause.trim(),
       resolutionNotes: resolutionNotes.trim(),
       assignee: assignee.trim() || 'Unassigned',
@@ -108,6 +111,24 @@ export function IncidentDetailModal({
                 <h4 className="section-title">Investigation &amp; Root Cause</h4>
                 <div className="form-grid">
                   <div className="form-field">
+                    <label className="form-label" htmlFor="detail-severity">
+                      Severity
+                    </label>
+                    <select
+                      id="detail-severity"
+                      className="select"
+                      value={severity}
+                      onChange={(e) => setSeverity(e.target.value)}
+                    >
+                      {INCIDENT_SEVERITIES.map((sev) => (
+                        <option key={sev} value={sev}>
+                          {sev}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="form-field">
                     <label className="form-label" htmlFor="detail-assignee">
                       Assignee
                     </label>
@@ -119,7 +140,7 @@ export function IncidentDetailModal({
                     />
                   </div>
 
-                  <div className="form-field">
+                  <div className="form-field full">
                     <label className="form-label" htmlFor="detail-runbook">
                       Linked Runbook
                     </label>

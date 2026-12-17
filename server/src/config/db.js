@@ -1,5 +1,13 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import { env } from './env.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DEFAULT_MEMORY_CACHE_DIR = path.resolve(
+  __dirname,
+  '../../node_modules/.cache/mongodb-memory-server'
+);
 
 let memoryServer = null;
 let connectionMode = 'mongodb';
@@ -23,7 +31,9 @@ export async function connectDatabase(customUri) {
 
   if (!customUri && env.useInMemoryDb) {
     const { MongoMemoryServer } = await import('mongodb-memory-server');
-    memoryServer = await MongoMemoryServer.create();
+    memoryServer = await MongoMemoryServer.create({
+      binary: { downloadDir: DEFAULT_MEMORY_CACHE_DIR },
+    });
     uri = memoryServer.getUri();
     connectionMode = 'in-memory';
   } else {

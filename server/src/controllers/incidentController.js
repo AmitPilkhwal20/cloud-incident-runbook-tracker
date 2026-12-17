@@ -224,6 +224,7 @@ export async function updateIncident(req, res, next) {
     }
 
     const previousStatus = incident.status;
+    const previousSeverity = incident.severity;
     const previousRunbookId = incident.runbook ? String(incident.runbook) : null;
 
     const editableFields = [
@@ -258,6 +259,14 @@ export async function updateIncident(req, res, next) {
           type: 'RUNBOOK_LINKED',
         });
       }
+    }
+
+    if (incident.severity !== previousSeverity) {
+      incident.timeline.push({
+        message: `Severity changed from ${previousSeverity} to ${incident.severity}`,
+        author: req.body.actor?.trim() || incident.assignee || 'On-Call Engineer',
+        type: 'STATUS_CHANGE',
+      });
     }
 
     if (incident.status !== previousStatus) {
