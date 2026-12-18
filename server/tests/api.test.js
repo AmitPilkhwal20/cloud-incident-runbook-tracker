@@ -175,4 +175,22 @@ describe('Incidents API', () => {
     expect(badSeverityRes.status).toBe(400);
     expect(badSeverityRes.body.error.code).toBe('VALIDATION_ERROR');
   });
+
+  it('returns 400 for malformed JSON and 413 for payloads exceeding 1MB', async () => {
+    const malformedRes = await request(app)
+      .post('/api/incidents')
+      .set('Content-Type', 'application/json')
+      .send('{"title": "broken"');
+    expect(malformedRes.status).toBe(400);
+    expect(malformedRes.body.error.code).toBe('INVALID_JSON');
+
+    const oversizedSummary = 'x'.repeat(1024 * 1024 + 256);
+    const largeRes = await request(app).post('/api/incidents').send({
+      title: 'Oversized payload test',
+      service: 'orders',
+      summary: oversizedSummary,
+    });
+    expect(largeRes.status).toBe(413);
+    expect(largeRes.body.error.code).toBe('PAYLOAD_TOO_LARGE');
+  });
 });

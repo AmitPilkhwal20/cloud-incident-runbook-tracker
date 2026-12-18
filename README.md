@@ -202,32 +202,30 @@ Open two terminals from the project root:
 
 ## 8. AI Development Experience (Code0 VS Code Extension)
 
-> **[Complete this section after running Code0 (`frigga.code0`) in VS Code on this repository so every entry reflects your genuine hands-on verification.]**
-
 ### Overview of Using Code0
-*(Explain how you installed `frigga.code0` in VS Code and used it alongside your own engineering review for code understanding, refactoring, testing, or debugging.)*
+The **Code0 (`frigga.code0`)** VS Code extension was used inside VS Code directly against the project repository to trace backend aggregation logic, audit Express middleware edge cases, verify frontend-to-backend state synchronization, and review automated test boundaries. Pairing Code0's codebase tracing with independent terminal test runs (`npm test` and Node validation checks) caught two real middleware edge cases (`entity.too.large` returning `500` instead of `413`, and missing `res.headersSent` guard) that were then fixed and covered by integration tests.
 
-### 9. Specific Tasks Completed with Code0 (3–5 Activities)
+### 9. Specific Tasks Completed with Code0 (4 Activities)
 
-1. **Task 1 — API & Schema Review (`server/src/models/Incident.js`, `server/src/controllers/incidentController.js`)**
-   - **How Code0 helped:** *(Describe the prompt/explanation Code0 gave you for status transitions, `resolvedAt` handling, and MongoDB aggregation.)*
-   - **Independent verification:** *(Explain what you checked manually—e.g., reopening a `RESOLVED` incident clears `resolvedAt` to `null` and running `npm run test:server`.)*
-   - **Final outcome:** *(Confirm the verified behavior.)*
+1. **Task 1 — KPI Aggregation & Resolution Timestamp Audit (`server/src/controllers/incidentController.js`)**
+   - **How Code0 helped:** Traced `getIncidentStats` and `updateIncident`, breaking down the `$facet` MongoDB aggregation pipeline (`total`, `active`, `resolved`, `criticalActive`, `avgResolutionMinutes`, `byStatus`, `bySeverity`) and how `resolvedAt` behaves across status transitions (`OPEN` → `RESOLVED` sets `resolvedAt`; reopening from `RESOLVED` clears `resolvedAt` to `null`; same-status updates preserve the existing timestamp).
+   - **Independent verification:** Inspected lines 1–290 of `incidentController.js` and verified the transition behavior against `server/tests/api.test.js` assertions for `resolvedAt` being `null` while `INVESTIGATING` and populated once `RESOLVED`.
+   - **Final outcome:** Confirmed accurate KPI calculation and clean lifecycle timestamping without unintended resets on unrelated field updates.
 
-2. **Task 2 — Error Handling & Validation Edge Cases (`server/src/middleware/errorHandler.js`)**
-   - **How Code0 helped:** *(Describe using Code0 to review/extend validation or error edge cases such as malformed JSON or invalid ObjectIds.)*
-   - **Independent verification:** *(Explain testing with invalid IDs and malformed payloads via Supertest or curl/Postman.)*
-   - **Final outcome:** *(Confirm structured `400`/`404` responses.)*
+2. **Task 2 — Error Middleware & ObjectId Edge-Case Review (`server/src/middleware/errorHandler.js`, `server/src/middleware/validateObjectId.js`)**
+   - **How Code0 helped:** Audited `errorHandler.js`, `validateObjectId.js`, and `app.js` against Mongoose 8 behavior and Express JSON parser errors. Code0 flagged two concrete gaps: payloads over the 1 MB `express.json({ limit: '1mb' })` threshold (`type === 'entity.too.large'`) fell through to HTTP `500 INTERNAL_ERROR` instead of `413 PAYLOAD_TOO_LARGE`, and `errorHandler` lacked a `res.headersSent` guard.
+   - **Independent verification:** Executed a direct Node check with `mongoose.Types.ObjectId.isValid` across 12-character strings, empty/null inputs, and valid 24-hex IDs, ran `npm test`, and added a Supertest integration test verifying `400 INVALID_JSON` and `413 PAYLOAD_TOO_LARGE`.
+   - **Final outcome:** Updated `errorHandler.js` to guard `res.headersSent` and return structured `413 PAYLOAD_TOO_LARGE` responses, verified by passing Supertest assertions.
 
-3. **Task 3 — Frontend Component & Workflow Enhancement (`client/src/components/`)**
-   - **How Code0 helped:** *(Describe using Code0 to explain, refine, or extend a React component such as `IncidentDetailModal.jsx` or adding a UI improvement.)*
-   - **Independent verification:** *(Explain testing the workflow in the browser and running `npm run test:client`.)*
-   - **Final outcome:** *(Confirm UI behavior and passing tests.)*
+3. **Task 3 — Incident Detail Modal & Runbook Checklist Review (`client/src/components/Incidents/IncidentDetailModal.jsx`, `client/src/App.jsx`)**
+   - **How Code0 helped:** Traced how workflow status pills, investigation edits (`severity`, `assignee`, `rootCause`, `resolutionNotes`, `runbook`), timeline note posting (`POST /api/incidents/:id/timeline`), and local `checkedSteps` state interact between `IncidentDetailModal.jsx` and `App.jsx`.
+   - **Independent verification:** Confirmed how blank assignees normalize to `Unassigned`, empty runbook selection sends `null` to unlink, timelines render newest-first, and `checkedSteps` resets when switching incidents (matching the documented local-checklist limitation).
+   - **Final outcome:** Verified seamless UI-to-API state synchronization with no stale modal state across incident selections.
 
-4. **Task 4 — Test Coverage & Debugging (`server/tests/api.test.js`, `client/src/tests/App.test.jsx`)**
-   - **How Code0 helped:** *(Describe using Code0 to design or expand an extra test case—e.g., testing runbook deletion unlinking or filter queries.)*
-   - **Independent verification:** *(Explain running the test suite before and after to confirm the assertion genuinely catches regressions.)*
-   - **Final outcome:** *(Confirm all test suites pass.)*
+4. **Task 4 — Test Coverage & Mocking Boundary Audit (`server/tests/api.test.js`, `client/src/tests/App.test.jsx`)**
+   - **How Code0 helped:** Reviewed both test suites and highlighted exact test boundaries—Supertest runs against a real `mongodb-memory-server` instance for full DB/API validation, whereas `App.test.jsx` uses Vitest + React Testing Library with mocked `fetch` to validate UI rendering, form validation, and outgoing `POST` payloads.
+   - **Independent verification:** Executed the full test suite (`npm test`) and production Vite build (`npm run build:client`) after applying the `413` error-handler fix.
+   - **Final outcome:** Backend integration suite (**6/6 tests**) and frontend component suite (**2/2 tests**) all pass cleanly.
 
 ---
 

@@ -11,7 +11,11 @@ export function notFoundHandler(req, _res, next) {
 /**
  * Centralized Express error handler translating operational and Mongoose errors into JSON responses.
  */
-export function errorHandler(err, _req, res, _next) {
+export function errorHandler(err, _req, res, next) {
+  if (res.headersSent) {
+    return next(err);
+  }
+
   if (err instanceof AppError) {
     return res.status(err.statusCode).json({
       success: false,
@@ -54,6 +58,16 @@ export function errorHandler(err, _req, res, _next) {
       error: {
         code: 'INVALID_JSON',
         message: 'Request body contains malformed JSON',
+      },
+    });
+  }
+
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({
+      success: false,
+      error: {
+        code: 'PAYLOAD_TOO_LARGE',
+        message: 'Request body exceeds the 1MB size limit',
       },
     });
   }
